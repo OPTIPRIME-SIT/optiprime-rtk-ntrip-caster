@@ -104,7 +104,7 @@ interface.
 ### Linux / macOS
 
 ```bash
-git clone (https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster)
+git clone https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster
 cd rtk-ntrip-caster
 
 python3 -m venv .venv
