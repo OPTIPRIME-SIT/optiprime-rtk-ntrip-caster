@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTK Caster</title>
+<style>
+:root { color-scheme: dark; }
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 1250px;
+  margin: 26px auto;
+  padding: 0 16px 40px;
+  background: #111;
+  color: #eee;
+}
+h1 { margin-bottom: 4px; }
+h2 { margin-top: 0; }
+.muted { color: #aaa; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.card {
+  background: #1b1b1b;
+  border: 1px solid #373737;
+  border-radius: 10px;
+  padding: 16px;
+}
+.wide { grid-column: 1 / -1; }
+.kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 14px;
+}
+.v {
+  text-align: right;
+  font-family: ui-monospace, monospace;
+}
+.good { color: #69db7c; }
+.warn { color: #ffd43b; }
+.bad { color: #ff6b6b; }
+button, input {
+  padding: 9px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #222;
+  color: #eee;
+}
+button { cursor: pointer; }
+button:hover { background: #333; }
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #bbb;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td, th {
+  padding: 6px;
+  border-bottom: 1px solid #333;
+  text-align: left;
+}
+.secret { letter-spacing: 2px; }
+.copyline {
+  margin-top: 8px;
+  padding: 9px;
+  background: #121212;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.interface-label {
+  display: inline-block;
+  min-width: 90px;
+  color: #aaa;
+}
+.constellation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.constellation-pill {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.sat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 10px;
+}
+.sat-card {
+  background: #151515;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  padding: 9px;
+}
+.sat-card.used { border-color: #4a7654; }
+.sat-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, monospace;
+  margin-bottom: 7px;
+}
+.sat-used {
+  font-size: 10px;
+  color: #69db7c;
+}
+.signal-track {
+  height: 86px;
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+}
+.signal-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 1px;
+  background: #737373;
+}
+.signal-fill.used { background: #86c83e; }
+.signal-mark {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+.sat-meta {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #bbb;
+  line-height: 1.45;
+}
+.sat-cno {
+  font-size: 13px;
+  color: #eee;
+  font-family: ui-monospace, monospace;
+}
+.empty { color: #888; padding: 10px 0; }
+</style>
+</head>
+<body>
+
+<h1>RTK Caster</h1>
+<div class="muted">
+  Survey-aware direct RTCM relay. The host does not regenerate RTCM 1005.
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h2>Receiver</h2>
+<div class="kv">
+<div>Connection</div><div class="v" id="rxconn">—</div>
+<div>Backend</div><div class="v" id="backend">—</div>
+<div>Port</div><div class="v" id="serialport">—</div>
+<div>Satellites used</div><div class="v" id="sats">—</div>
+<div>Fix type</div><div class="v" id="fix">—</div>
+<div>hAcc</div><div class="v" id="hacc">—</div>
+<div>Disconnects</div><div class="v" id="disconnects">0</div>
+</div>
+<div class="muted" id="receiverError" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+<h2>Survey-In</h2>
+<div class="kv">
+<div>Status</div><div class="v" id="svstatus">—</div>
+<div>Duration</div><div class="v" id="svdur">—</div>
+<div>Accuracy</div><div class="v" id="svacc">—</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Base Reference</h2>
+<div class="kv">
+<div>Fresh RTCM 1005</div><div class="v" id="fresh">—</div>
+<div>Latitude</div><div class="v" id="blat">—</div>
+<div>Longitude</div><div class="v" id="blon">—</div>
+<div>Ellipsoid height</div><div class="v" id="bh">—</div>
+<div>Station ID</div><div class="v" id="sid">—</div>
+</div>
+</div>
+
+<div class="card">
+<h2>NTRIP</h2>
+<div class="kv">
+<div>Status</div><div class="v" id="nready">—</div>
+<div>Port</div><div class="v" id="nport">—</div>
+<div>Mountpoint</div><div class="v" id="mount">—</div>
+<div>Clients</div><div class="v" id="clients">—</div>
+</div>
+
+<div style="margin-top:14px">
+<button onclick="toggleNtripDetails()" id="ntripToggle">
+Show connection details
+</button>
+</div>
+
+<div id="ntripDetails" style="margin-top:10px">
+<div class="copyline">Connection details hidden</div>
+</div>
+</div>
+
+<div class="card">
+<h2>RTCM</h2>
+<table>
+<thead><tr><th>Type</th><th>Count</th><th>Rate</th></tr></thead>
+<tbody id="rtcm"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Survey Control</h2>
+<div class="controls">
+<label>
+Minimum duration (s)
+<input id="duration" type="number" min="1" value="300">
+</label>
+<label>
+Accuracy limit (m)
+<input id="accuracy" type="number" min="0.001" step="0.1" value="2">
+</label>
+<button onclick="startSurvey()">Start fresh Survey</button>
+<button onclick="stopSurvey()">Stop Survey</button>
+</div>
+<p class="muted">
+Starting a new survey closes the NTRIP safety gate first.
+</p>
+<pre id="msg"></pre>
+</div>
+
+<div class="card wide">
+<h2>Satellite Signals</h2>
+<div class="muted" style="margin-bottom:12px">
+UBX-NAV-SAT carrier-to-noise (C/N0). Green bars are satellites used
+in the navigation solution.
+</div>
+<div id="constellationSummary" class="constellation-summary"></div>
+<div id="satGrid" class="sat-grid">
+<div class="empty">Waiting for satellite data...</div>
+</div>
+</div>
+
+</div>
+
+<script>
+let ntripVisible = false;
+let ntripDetails = null;
+
+function fmt(value, digits=3) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return "—";
+  }
+  return Number(value).toFixed(digits);
+}
+function text(id, value) {
+  document.getElementById(id).textContent = value;
+}
+function setClass(id, cls) {
+  document.getElementById(id).className = "v " + cls;
+}
+function fixName(fix) {
+  const names = {
+    0:"No fix", 1:"Dead reckoning", 2:"2D", 3:"3D", 4:"GNSS + DR", 5:"Time only"
+  };
+  return fix === null || fix === undefined ? "—" : (names[fix] || String(fix));
+}
+function satHeight(cno) {
+  const value = Math.max(0, Math.min(60, Number(cno) || 0));
+  return (value / 60) * 100;
+}
+function renderSatellites(sats) {
+  const grid = document.getElementById("satGrid");
+  const summary = document.getElementById("constellationSummary");
+  grid.innerHTML = "";
+  summary.innerHTML = "";
+
+  if (!sats || sats.length === 0) {
+    grid.innerHTML = '<div class="empty">Waiting for satellite data...</div>';
+    return;
+  }
+
+  const counts = {};
+  for (const sat of sats) {
+    if (!counts[sat.gnss]) counts[sat.gnss] = {tracked:0, used:0};
+    counts[sat.gnss].tracked++;
+    if (sat.used) counts[sat.gnss].used++;
+  }
+
+  Object.keys(counts).sort().forEach(name => {
+    const pill = document.createElement("div");
+    pill.className = "constellation-pill";
+    pill.textContent = `${name}: ${counts[name].used}/${counts[name].tracked} used`;
+    summary.appendChild(pill);
+  });
+
+  for (const sat of sats) {
+    const card = document.createElement("div");
+    card.className = "sat-card" + (sat.used ? " used" : "");
+    const cno = Number(sat.cno) || 0;
+
+    card.innerHTML = `
+      <div class="sat-header">
+        <span>${sat.gnss}-${sat.sv_id}</span>
+        <span class="sat-used">${sat.used ? "USED" : ""}</span>
+      </div>
+      <div class="signal-track">
+        <div class="signal-mark" style="bottom:33%"></div>
+        <div class="signal-mark" style="bottom:66%"></div>
+        <div class="signal-fill ${sat.used ? "used" : ""}"
+             style="height:${satHeight(cno)}%"></div>
+      </div>
+      <div class="sat-meta">
+        <div class="sat-cno">${cno} dB-Hz</div>
+        <div>Elev: ${sat.elevation_deg ?? "—"}°</div>
+        <div>Az: ${sat.azimuth_deg ?? "—"}°</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+async function refresh() {
+  try {
+    const response = await fetch("/api/status");
+    if (!response.ok) throw new Error(await response.text());
+    const s = await response.json();
+
+    const rxText = s.receiver.connected
+      ? "CONNECTED"
+      : (s.receiver.waiting ? "WAITING" : "DISCONNECTED");
+
+    text("rxconn", rxText);
+    setClass("rxconn", s.receiver.connected ? "good" : "warn");
+    text("backend", s.receiver.backend ?? "—");
+    text("serialport", s.receiver.port ?? "—");
+    text("sats", s.receiver.satellites ?? "—");
+    text("fix", fixName(s.receiver.fix_type));
+    text("hacc", s.receiver.hacc_m == null ? "—" : fmt(s.receiver.hacc_m) + " m");
+    text("disconnects", s.receiver.disconnect_count ?? 0);
+    text("receiverError", s.receiver.error ? `Last receiver event: ${s.receiver.error}` : "");
+
+    let surveyText = "INACTIVE";
+    if (s.survey.active) surveyText = "SURVEYING";
+    else if (s.survey.valid) surveyText = "COMPLETE";
+
+    text("svstatus", surveyText);
+    setClass(
+      "svstatus",
+      surveyText === "COMPLETE" ? "good" : (surveyText === "SURVEYING" ? "warn" : "bad")
+    );
+    text("svdur", `${s.survey.duration_s} / ${s.survey.minimum_duration_s} s`);
+    text(
+      "svacc",
+      `${s.survey.accuracy_m == null ? "—" : fmt(s.survey.accuracy_m)} / ` +
+      `${fmt(s.survey.accuracy_limit_m)} m`
+    );
+
+    text("fresh", s.base.fresh_1005 ? "YES" : "NO");
+    setClass("fresh", s.base.fresh_1005 ? "good" : "warn");
+    text("blat", s.base.lat == null ? "—" : fmt(s.base.lat, 10));
+    text("blon", s.base.lon == null ? "—" : fmt(s.base.lon, 10));
+    text(
+      "bh",
+      s.base.ellipsoid_height_m == null ? "—" : fmt(s.base.ellipsoid_height_m, 4) + " m"
+    );
+    text("sid", s.base.station_id ?? "—");
+
+    text("nready", s.ntrip.ready ? "ONLINE" : "BLOCKED");
+    setClass("nready", s.ntrip.ready ? "good" : "warn");
+    text("mount", s.ntrip.mountpoint);
+    text("nport", s.ntrip.port);
+    text("clients", s.ntrip.clients);
+
+    const types = new Set([
+      ...Object.keys(s.rtcm.counts),
+      ...Object.keys(s.rtcm.rates_hz)
+    ]);
+    const tbody = document.getElementById("rtcm");
+    tbody.innerHTML = "";
+    [...types].sort().forEach(type => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${type}</td>
+        <td>${s.rtcm.counts[type] || 0}</td>
+        <td>${fmt(s.rtcm.rates_hz[type] || 0)} Hz</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    renderSatellites(s.satellites_detail || []);
+
+    document.getElementById("duration").value = s.survey.minimum_duration_s;
+    document.getElementById("accuracy").value = s.survey.accuracy_limit_m;
+  } catch (error) {
+    text("msg", String(error));
+  }
+}
+
+function interfaceLabel(item) {
+  const names = {
+    tailscale: "Tailscale",
+    ethernet: "Ethernet",
+    wifi: "Wi-Fi",
+    overlay: "Overlay",
+    other: item.name
+  };
+  return names[item.kind] || item.name;
+}
+
+async function toggleNtripDetails() {
+  ntripVisible = !ntripVisible;
+  const button = document.getElementById("ntripToggle");
+  const box = document.getElementById("ntripDetails");
+
+  if (ntripVisible && !ntripDetails) {
+    const response = await fetch("/api/ntrip-details");
+    if (!response.ok) {
+      text("msg", await response.text());
+      ntripVisible = false;
+      return;
+    }
+    ntripDetails = await response.json();
+  }
+
+  if (!ntripVisible) {
+    box.innerHTML = '<div class="copyline">Connection details hidden</div>';
+    button.textContent = "Show connection details";
+    return;
+  }
+
+  let html = "";
+
+  for (const item of ntripDetails.interfaces || []) {
+    const connection =
+      `${item.address}:${ntripDetails.port}/${ntripDetails.mountpoint}`;
+
+    html += `
+      <div class="copyline">
+        <span class="interface-label">${interfaceLabel(item)}</span>
+        ${connection}
+      </div>
+    `;
+  }
+
+  if (!ntripDetails.interfaces || ntripDetails.interfaces.length === 0) {
+    html += '<div class="copyline">No non-loopback IPv4 interface detected</div>';
+  }
+
+  if (ntripDetails.credentials_revealed) {
+    html += `
+      <div class="copyline">
+        Username: ${ntripDetails.username}<br>
+        Password: ${ntripDetails.password}
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="copyline">
+        Credential reveal is disabled by the administrator.
+      </div>
+    `;
+  }
+
+  box.innerHTML = html;
+  button.textContent = "Hide connection details";
+}
+
+async function post(path, data={}) {
+  const response = await fetch(path, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(body);
+  return body;
+}
+
+async function startSurvey() {
+  try {
+    text(
+      "msg",
+      await post("/api/survey/start", {
+        minimum_duration_seconds: Number(document.getElementById("duration").value),
+        accuracy_limit_m: Number(document.getElementById("accuracy").value)
+      })
+    );
+  } catch (error) {
+    text("msg", String(error));
+  }
+  refresh();
+}
+
+async function stopSurvey() {
+  try {
+    text("msg", await post("/api/survey/stop", {}));
+  } catch (error) {
+    text("msg", String(error));
+  }
+  refresh();
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

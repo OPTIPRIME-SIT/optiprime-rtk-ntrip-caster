@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtk-ntrip-caster"
+version = "0.5.0"
+description = "Host-platform-agnostic, survey-aware direct-RTCM NTRIP caster"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+  {name = "RTK Caster contributors"}
+]
+keywords = ["GNSS", "RTK", "NTRIP", "RTCM", "u-blox", "ZED-F9P"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Framework :: aiohttp",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Communications",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "aiohttp>=3.9",
+  "psutil>=5.9",
+  "pyserial>=3.5",
+  "pyubx2>=1.2",
+  "pyrtcm>=1.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "ruff>=0.8",
+]
+
+[project.scripts]
+rtkcaster = "rtkcaster.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"rtkcaster.web" = ["index.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"

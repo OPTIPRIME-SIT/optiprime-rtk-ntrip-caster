@@ -1,0 +1,39 @@
+{
+  "receiver": {
+    "backend": "ublox_f9p",
+    "port": "auto",
+    "baudrate": 38400,
+    "usb_vid": "1546",
+    "usb_pid": "01A9",
+    "usb_serial_number": null,
+    "retry_seconds": 2.0,
+    "stale_seconds": 5.0,
+    "auto_start_survey": true,
+    "survey": {
+      "minimum_duration_seconds": 300,
+      "accuracy_limit_m": 2.0
+    },
+    "rtcm": {
+      "1005_interval_epochs": 10,
+      "1074_interval_epochs": 1,
+      "1084_interval_epochs": 1,
+      "1094_interval_epochs": 1,
+      "1124_interval_epochs": 1,
+      "1230_interval_epochs": 10
+    }
+  },
+  "ntrip": {
+    "bind": "0.0.0.0",
+    "port": 2101,
+    "mountpoint": "RTKBASE",
+    "username": "CHANGE_ME",
+    "password": "CHANGE_ME"
+  },
+  "web": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "username": "admin",
+    "password": "CHANGE_ME",
+    "allow_ntrip_credential_reveal": true
+  }
+}
