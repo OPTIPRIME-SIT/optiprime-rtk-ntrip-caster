@@ -104,7 +104,7 @@ interface.
 ### Linux / macOS
 
 ```bash
-git clone <your-github-url>
+git clone (https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster)
 cd rtk-ntrip-caster
 
 python3 -m venv .venv
@@ -121,7 +121,7 @@ rtkcaster serve --config config.json
 ### Windows PowerShell
 
 ```powershell
-git clone <your-github-url>
+git clone https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster
 cd rtk-ntrip-caster
 
 py -m venv .venv
