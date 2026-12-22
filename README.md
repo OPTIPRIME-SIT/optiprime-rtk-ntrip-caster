@@ -105,7 +105,7 @@ interface.
 
 ```bash
 git clone https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster
-cd rtk-ntrip-caster
+cd optiprime-rtk-ntrip-caster
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -122,7 +122,7 @@ rtkcaster serve --config config.json
 
 ```powershell
 git clone https://github.com/OPTIPRIME-SIT/optiprime-rtk-ntrip-caster
-cd rtk-ntrip-caster
+cd optiprime-rtk-ntrip-caster
 
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
